@@ -1,15 +1,24 @@
-
 const express = require("express");
-const router = express.Router();
-
-const { registerUser, getAllUsers } = require("../controllers/userController");
+const {
+    registerUser, getAllUsers, getMyProfile, updateMyProfile, deleteMyAccount, updateUserRole, deleteUser
+} = require("../controllers/userController");
 const requireSignin = require("../middleware/requireSignin");
 const requireRole = require("../middleware/requireRole");
 
-// Register a new user
-router.post("/", registerUser);
+const router = express.Router();
+router.use((req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
 
-// Get all users (Admin only)
-router.get("/", requireSignin, requireRole("admin"), getAllUsers);
+router.post("/", registerUser);
+router.use(requireSignin);
+
+router.route("/me").get(getMyProfile).patch(updateMyProfile).delete(deleteMyAccount);
+
+router.use(requireRole("admin"));
+router.get("/", getAllUsers);
+router.patch("/:id/role", updateUserRole);
+router.delete("/:id", deleteUser);
 
 module.exports = router;
