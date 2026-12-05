@@ -4,6 +4,8 @@ const cors = require("cors");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
+const User = require("./models/User");
+const RevokedToken = require("./models/RevokedToken");
 
 // Routes
 const authRoutes = require("./routes/authRoutes");
@@ -40,17 +42,32 @@ app.get("/", (req, res) => {
     res.send("SCAMSHIELD API is running!");
 });
 
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({ error: "Invalid JSON request body." });
+    }
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({ error: "Request body is too large." });
+    }
+    console.error("Request failed:", error.name);
+    return res.status(500).json({ error: "The server could not complete this request." });
+});
+
 // Server port
 const PORT = process.env.PORT || 5050;
+const HOST = process.env.HOST || "127.0.0.1";
 
 // Start server after MongoDB connects
 const startServer = async () => {
     try {
+        if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
         await connectDB();
+        await Promise.all([User.init(), RevokedToken.init()]);
 
-        app.listen(PORT, () => {
+        app.listen(PORT, HOST, () => {
             console.log(`SCAMSHIELD server running on port ${PORT}`);
-            console.log(`Local URL: http://localhost:${PORT}`);
+            console.log(`API URL: http://${HOST}:${PORT}`);
         });
     } catch (error) {
         console.error("Failed to start SCAMSHIELD:", error.message);
@@ -59,4 +76,6 @@ const startServer = async () => {
 };
 
 // Run server
-startServer();
+if (require.main === module) startServer();
+
+module.exports = app;

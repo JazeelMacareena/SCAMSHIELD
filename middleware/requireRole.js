@@ -7,11 +7,6 @@ const requireRole = (...allowedRoles) => {
             });
         }
 
-        console.log("ROLE CHECK:", {
-            actualRole: req.auth.role,
-            allowedRoles
-        });
-
         if (!allowedRoles.includes(req.auth.role)) {
             return res.status(403).json({
                 error: "Access forbidden"

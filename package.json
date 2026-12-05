@@ -4,7 +4,8 @@
   "description": "Fraud Intelligence Platform – COMP229",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "test": "node --test test/auth.integration.test.js"
   },
   "repository": {
     "type": "git",
