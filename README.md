@@ -7,18 +7,29 @@ SCAMSHIELD is a community website where people report scams, check suspicious me
 - **Live site:** _add the Vercel link here_
 - **API:** _add the Render link here_
 
+## Roles
+
+| Role | Can do |
+|---|---|
+| Guest | View verified reports, sign up, sign in |
+| User | Everything a guest can, plus: scam checker, submit reports, edit/delete own reports, comment, My reports, My Profile |
+| Moderator | Everything a user can, plus: see all reports, verify/reject reports, view indicators and the moderation dashboard |
+| Admin | Everything a moderator can, plus: add/delete indicators, manage users and roles, edit/delete any report |
+
+The backend checks the role on every request, so hidden pages are also blocked in the API.
+
 ## Features
 
 | Area | What it does |
 |---|---|
-| Home | Public landing page with the site name, logo and a searchable list of reports (filter by category and status) |
+| Home | Public landing page with the site name, logo and a searchable list of verified reports. Signed-in users also see My reports with status. Admins and moderators see the moderation dashboard |
 | Sign Up / Sign In | Account creation and login with JWT. The navbar shows Account (My Profile) and Sign out when logged in |
 | My Profile | View and edit your profile, change your password, delete your account |
 | Reports (full CRUD) | Create a report, view its details, edit it, delete it. Only the owner or an admin can edit or delete |
 | Scam Checker | Paste a message or URL and get a risk score based on known threat indicators |
 | Community | Browse and search reports and add comments |
 | Moderation | Admins and moderators verify or reject pending reports |
-| Indicators | View the threat indicators. Admins can add and delete them |
+| Indicators | Admins and moderators view the detection database. Admins can add and delete indicators |
 | Users | Admins manage user accounts |
 
 ## Tech stack
@@ -122,15 +133,15 @@ Cypress saves videos in `client/cypress/videos/` and screenshots of failures in 
 | GET / PATCH / DELETE | `/api/users/me` | Signed in |
 | GET | `/api/users` | Admin |
 | PATCH / DELETE | `/api/users/:id/role`, `/api/users/:id` | Admin |
-| GET | `/api/reports` | Public (`q`, `type`, `status`, `page`) |
-| GET | `/api/reports/:id` | Public |
+| GET | `/api/reports` | Public: verified only. Staff: all (`status` filter). `mine=true`: your own reports (`q`, `type`, `page`) |
+| GET | `/api/reports/:id` | Verified: public. Pending/rejected: owner or staff |
 | POST | `/api/reports` | Signed in |
 | PUT / DELETE | `/api/reports/:id` | Owner or admin |
 | GET / POST | `/api/reports/:id/comments` | Public / signed in |
 | PUT / DELETE | `/api/reports/comments/:commentId` | Comment owner or admin |
 | GET | `/api/moderation/reports` | Admin or moderator |
 | PATCH | `/api/moderation/reports/:id/status` | Admin or moderator |
-| GET | `/api/indicators` | Public |
+| GET | `/api/indicators` | Admin or moderator |
 | POST | `/api/indicators` | Admin |
 | PUT / DELETE | `/api/indicators/:id` | Admin |
 | POST | `/api/verify` | Public |

@@ -25,10 +25,16 @@ const createReport = async (req, res) => {
     }
 };
 
+// Admins and moderators can see every report status
+const isStaff = (auth) => ["admin", "moderator"].includes(auth?.role);
+
 // Get all reports with search, filtering, and pagination
+// - Guests and users: verified reports only
+// - ?mine=true (signed in): your own reports, any status
+// - Admins and moderators: all reports, can filter by status
 const getReports = async (req, res) => {
     try {
-        const { q, type, status } = req.query;
+        const { q, type, status, mine } = req.query;
 
         const page = parseInt(req.query.page, 10) || 1;
         const limit = 10;
@@ -44,7 +50,18 @@ const getReports = async (req, res) => {
         const filter = {};
 
         if (type) filter.scamType = type;
-        if (status) filter.status = status;
+
+        if (mine === "true") {
+            if (!req.auth) {
+                return res.status(401).json({ error: "Sign in to see your reports" });
+            }
+            filter.reportedBy = req.auth._id;
+            if (status) filter.status = status;
+        } else if (isStaff(req.auth)) {
+            if (status) filter.status = status;
+        } else {
+            filter.status = "verified";
+        }
 
         if (q) {
             filter.$or = [
@@ -82,6 +99,19 @@ const getReportById = async (req, res) => {
             .populate("reportedBy", "name");
 
         if (!report) {
+            return res.status(404).json({
+                error: "Report not found"
+            });
+        }
+
+        // Pending and rejected reports are only for the owner and staff
+        const ownerId = report.reportedBy?._id?.toString();
+        const canSee =
+            report.status === "verified" ||
+            isStaff(req.auth) ||
+            (req.auth && ownerId === req.auth._id);
+
+        if (!canSee) {
             return res.status(404).json({
                 error: "Report not found"
             });

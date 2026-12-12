@@ -17,6 +17,9 @@ export const categoryLabel = key =>
 
 const getMessage = e => e?.message || "Something went wrong. Please try again.";
 
+// Admins and moderators are "staff". They can see every report status.
+export const isStaff = user => ["admin", "moderator"].includes(user?.role);
+
 // A user can edit or delete a report if they created it or they are an admin.
 export function canManage(report, user) {
   if (!report || !user) return false;
@@ -24,9 +27,12 @@ export function canManage(report, user) {
   return user.role === "admin" || String(ownerId) === String(user.id);
 }
 
-/* ---------- READ (list): reports list with search + filters ---------- */
-export function ReportList() {
-  const { request } = useAuth();
+/* ---------- READ (list): reports list with search + filters ----------
+   Default: public list (guests and users get verified reports only).
+   mine:    the signed-in user's own reports, with their status.        */
+export function ReportList({ mine = false }) {
+  const { request, user } = useAuth();
+  const showStatusFilter = mine || isStaff(user);
   const [reports, setReports] = useState([]);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
@@ -39,6 +45,7 @@ export function ReportList() {
   async function load(nextPage = 1) {
     setLoading(true);
     const params = new URLSearchParams({ page: String(nextPage) });
+    if (mine) params.set("mine", "true");
     if (query.trim()) params.set("q", query.trim());
     if (type) params.set("type", type);
     if (status) params.set("status", status);
@@ -64,20 +71,20 @@ export function ReportList() {
     <section className="report-list-section">
       <div className="section-title">
         <div>
-          <p className="kicker">LATEST REPORTS</p>
-          <h2>Community scam reports</h2>
+          <p className="kicker">{mine ? "YOUR ACTIVITY" : "LATEST REPORTS"}</p>
+          <h2>{mine ? "My reports" : isStaff(user) ? "All reports" : "Verified scam reports"}</h2>
         </div>
       </div>
 
       <form
-        className="filter-bar"
+        className={`filter-bar${showStatusFilter ? "" : " no-status"}`}
         onSubmit={e => {
           e.preventDefault();
           load(1);
         }}
       >
         <input
-          aria-label="Search reports"
+          aria-label={mine ? "Search my reports" : "Search reports"}
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="Search by title or description…"
@@ -88,12 +95,14 @@ export function ReportList() {
             <option value={v} key={v}>{l}</option>
           ))}
         </select>
-        <select aria-label="Filter by status" value={status} onChange={e => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="verified">Verified</option>
-          <option value="rejected">Rejected</option>
-        </select>
+        {showStatusFilter && (
+          <select aria-label="Filter by status" value={status} onChange={e => setStatus(e.target.value)}>
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="verified">Verified</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        )}
         <button className="primary">Search</button>
       </form>
 
@@ -109,7 +118,7 @@ export function ReportList() {
             <h2>{r.title}</h2>
             <p className="clamp">{r.description}</p>
             <div className="report-by">
-              {r.reportedBy?.name || "Community member"} ·{" "}
+              {mine ? "You" : r.reportedBy?.name || "Community member"} ·{" "}
               {r.createdAt ? new Date(r.createdAt).toLocaleDateString() : ""}
             </div>
             <Link className="text-button" to={`/reports/${r._id}`}>
@@ -120,7 +129,9 @@ export function ReportList() {
       </div>
 
       {!loading && !reports.length && !error && (
-        <div className="lux-panel empty-state">No reports match your search.</div>
+        <div className="lux-panel empty-state">
+          {mine ? "You have not submitted any reports yet." : "No reports match your search."}
+        </div>
       )}
 
       {totalPages > 1 && (

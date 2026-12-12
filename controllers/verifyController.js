@@ -93,7 +93,6 @@ const verify = async (req, res) => {
         const reasons = hits.map((i) => ({
             kind: i.kind,
             value: i.value,
-            weight: i.weight,
             explanation: i.explanation
         }));
 
@@ -102,7 +101,6 @@ const verify = async (req, res) => {
             reasons.push({
                 kind: "report",
                 value: "verified report",
-                weight: 5,
                 explanation: "This link, phone number or email appears in a verified scam report."
             });
         }
