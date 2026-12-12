@@ -1204,3 +1204,91 @@ td select {
   .monthly-card { grid-column: auto; }
   .analysis-total { display: none; }
 }
+
+/* Report list, details and edit pages */
+
+.report-list-section {
+  margin: 34px 0 44px;
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px 160px auto;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.report-item .clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.report-item a.text-button {
+  display: inline-block;
+  margin-top: 8px;
+  margin-right: 16px;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.detail-panel {
+  max-width: 820px;
+}
+
+.detail-panel h1 {
+  margin: 18px 0 14px;
+}
+
+.detail-text {
+  color: #c9c6bf;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.detail-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin: 18px 0;
+}
+
+.detail-facts dt {
+  font-size: .62rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.detail-facts dd {
+  margin: 6px 0 0;
+  color: #d5d2cb;
+  font-size: .9rem;
+}
+
+@media (max-width: 760px) {
+  .filter-bar,
+  .detail-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filter-bar > .primary {
+  margin-top: 0;
+}

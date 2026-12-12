@@ -8,6 +8,7 @@ import {
 import { AuthProvider, useAuth } from "./auth";
 import { SignIn, SignUp } from "./AuthForms";
 import { NoAccess, Profile, Users } from "./AccountPages";
+import { EditReport, ReportDetails, ReportList } from "./ReportPages";
 import "./styles.css";
 
 const categories = [
@@ -54,6 +55,7 @@ function Stat({ label, value, detail }) {
 
 function Home() {
   const { user, request } = useAuth();
+  const location = useLocation();
   const [reports, setReports] = useState([]);
   const [indicators, setIndicators] = useState([]);
   const [error, setError] = useState("");
@@ -107,14 +109,25 @@ function Home() {
             help protect others.
           </p>
 
-          <div className="actions">
-            <Link className="primary" to="/checker">
-              Analyse a threat <span>↗</span>
-            </Link>
-            <Link className="secondary" to="/report">
-              Submit a report
-            </Link>
-          </div>
+          {user ? (
+            <div className="actions">
+              <Link className="primary" to="/checker">
+                Analyse a threat <span>↗</span>
+              </Link>
+              <Link className="secondary" to="/report">
+                Submit a report
+              </Link>
+            </div>
+          ) : (
+            <div className="actions">
+              <Link className="primary" to="/signup">
+                Create an account <span>↗</span>
+              </Link>
+              <Link className="secondary" to="/signin">
+                Sign in
+              </Link>
+            </div>
+          )}
 
           <p className="hero-note">
             <span className="live-dot" />
@@ -134,15 +147,18 @@ function Home() {
         </div>
       </section>
 
+      {location.state?.notice && <p className="notice">{location.state.notice}</p>}
       {error && <p className="error">{error}</p>}
+
+      <ReportList />
 
       <div className="section-title">
         <div>
           <p className="kicker">INTELLIGENCE OVERVIEW</p>
-          <h2>Your security dashboard</h2>
+          <h2>{user ? "Your security dashboard" : "Community overview"}</h2>
         </div>
         <span className="role-pill">
-          {roles[user?.role] || "Member"}
+          {user ? roles[user.role] || "Member" : "Guest"}
         </span>
       </div>
 
@@ -669,6 +685,10 @@ function Community() {
                 : ""}
             </div>
 
+            <Link className="text-button" to={`/reports/${r._id}`}>
+              View details / edit ↗
+            </Link>
+
             <button
               type="button"
               className="text-button"
@@ -1113,9 +1133,11 @@ function App() {
 
         <main id="main">
           <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/reports/:id" element={<ReportDetails />} />
             <Route
-              path="/"
-              element={<Protect><Home /></Protect>}
+              path="/reports/:id/edit"
+              element={<Protect><EditReport /></Protect>}
             />
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/signup" element={<SignUpPage />} />
