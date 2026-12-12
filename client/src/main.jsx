@@ -1211,7 +1211,7 @@ function App() {
           </span>
           <span className="footer-credit">
             A NEXORA PROJECT
-            <img src="/team-nexora.png" alt="Team NEXORA" />
+            <img src="/team-nexora.png" alt="Team NEXORA" width="79" height="20" />
           </span>
         </footer>
       </AuthProvider>
