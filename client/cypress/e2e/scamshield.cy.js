@@ -21,7 +21,7 @@ describe("SCAMSHIELD", () => {
   it("shows the public home page with the report list", () => {
     cy.visit("/");
     cy.contains("SCAMSHIELD");
-    cy.contains("Community scam reports");
+    cy.contains("Verified scam reports");
     cy.contains("a", "Create an account").should("be.visible");
     cy.contains("a", "Sign in").should("be.visible");
   });
@@ -90,7 +90,7 @@ describe("SCAMSHIELD", () => {
   it("searches reports on the home page", () => {
     cy.visit("/");
     cy.get('input[aria-label="Search reports"]').type("phishing{enter}");
-    cy.contains("Community scam reports");
+    cy.contains("Verified scam reports");
   });
 
   it("signs out", () => {
