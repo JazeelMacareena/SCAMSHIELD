@@ -43,6 +43,16 @@ describe("SCAMSHIELD", () => {
     cy.get("nav").contains("Overview").should("have.attr", "aria-current", "page");
   });
 
+  it("hides admin pages and moderation numbers from normal users", () => {
+    signIn();
+    cy.get("nav").should("not.contain", "Indicators");
+    cy.get("nav").should("not.contain", "Moderation");
+    cy.get("nav").should("not.contain", "Users");
+    cy.contains("Moderation dashboard").should("not.exist");
+    cy.visit("/indicators");
+    cy.contains("Access restricted").should("be.visible");
+  });
+
   it("creates, views, edits and deletes a report", () => {
     signIn();
 
@@ -54,6 +64,9 @@ describe("SCAMSHIELD", () => {
     cy.get("#report-evidence").type("jobs@fake-hiring.example");
     cy.contains("button", "Submit report").click();
     cy.contains("Your report has been submitted for review.");
+
+    // New reports are pending, so they show under "My reports"
+    cy.contains("h2", "My reports");
 
     // Read (details page)
     cy.contains("article", title).within(() => {

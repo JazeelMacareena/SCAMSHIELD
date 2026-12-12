@@ -13,9 +13,9 @@ const {
 const requireSignin = require("../middleware/requireSignin");
 const requireRole = require("../middleware/requireRole");
 
-// Anyone can read
-router.get("/", getIndicators);
-router.get("/:id", getIndicatorById);
+// Only admins and moderators can read the detection database
+router.get("/", requireSignin, requireRole("admin", "moderator"), getIndicators);
+router.get("/:id", requireSignin, requireRole("admin", "moderator"), getIndicatorById);
 
 // Only admins can write
 router.post("/", requireSignin, requireRole("admin"), createIndicator);

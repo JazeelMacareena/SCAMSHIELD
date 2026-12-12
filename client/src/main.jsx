@@ -8,7 +8,7 @@ import {
 import { AuthProvider, useAuth } from "./auth";
 import { SignIn, SignUp } from "./AuthForms";
 import { NoAccess, Profile, Users } from "./AccountPages";
-import { EditReport, ReportDetails, ReportList } from "./ReportPages";
+import { EditReport, ReportDetails, ReportList, isStaff } from "./ReportPages";
 import "./styles.css";
 
 const categories = [
@@ -54,45 +54,8 @@ function Stat({ label, value, detail }) {
 }
 
 function Home() {
-  const { user, request } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
-  const [reports, setReports] = useState([]);
-  const [indicators, setIndicators] = useState([]);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let live = true;
-
-    Promise.all([
-      (async () => {
-        const first = await request("/api/reports?page=1");
-        const allReports = [...(first.reports || [])];
-        const pages = first.pagination?.totalPages || 1;
-        for (let page = 2; page <= pages; page += 1) {
-          const next = await request(`/api/reports?page=${page}`);
-          allReports.push(...(next.reports || []));
-        }
-        return allReports;
-      })(),
-      request("/api/indicators")
-    ])
-      .then(([allReports, i]) => {
-        if (live) {
-          setReports(allReports);
-          setIndicators(Array.isArray(i) ? i : []);
-        }
-      })
-      .catch(e => {
-        if (live) setError(getMessage(e));
-      });
-
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const verified = reports.filter(r => r.status === "verified").length;
-  const pending = reports.filter(r => r.status === "pending").length;
 
   return (
     <div className="dashboard-page">
@@ -148,17 +111,94 @@ function Home() {
       </section>
 
       {location.state?.notice && <p className="notice">{location.state.notice}</p>}
-      {error && <p className="error">{error}</p>}
 
+      {/* Everyone: verified reports */}
       <ReportList />
+
+      {/* Signed-in users: their own reports with status */}
+      {user && <ReportList mine />}
+
+      {/* Admins and moderators only: full report statistics */}
+      {isStaff(user) && <ReportAnalysis />}
+
+      <section className="quick-grid">
+        <Link to="/checker" className="quick-card">
+          <span className="quick-number">01 / ANALYSE</span>
+          <h3>Scam checker</h3>
+          <p>Screen messages, URLs, emails and phone numbers.</p>
+          <b>Open scanner ↗</b>
+        </Link>
+
+        <Link to="/community" className="quick-card">
+          <span className="quick-number">02 / DISCOVER</span>
+          <h3>Threat community</h3>
+          <p>Explore reports and learn from shared experiences.</p>
+          <b>Explore reports ↗</b>
+        </Link>
+
+        <Link to="/report" className="quick-card">
+          <span className="quick-number">03 / CONTRIBUTE</span>
+          <h3>Report a scam</h3>
+          <p>Share evidence and help protect the community.</p>
+          <b>Create report ↗</b>
+        </Link>
+      </section>
+    </div>
+  );
+}
+
+// Staff-only dashboard: counts for every status and the indicator database.
+function ReportAnalysis() {
+  const { user, request } = useAuth();
+  const [reports, setReports] = useState([]);
+  const [indicators, setIndicators] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let live = true;
+
+    Promise.all([
+      (async () => {
+        const first = await request("/api/reports?page=1");
+        const allReports = [...(first.reports || [])];
+        const pages = first.pagination?.totalPages || 1;
+        for (let page = 2; page <= pages; page += 1) {
+          const next = await request(`/api/reports?page=${page}`);
+          allReports.push(...(next.reports || []));
+        }
+        return allReports;
+      })(),
+      request("/api/indicators")
+    ])
+      .then(([allReports, i]) => {
+        if (live) {
+          setReports(allReports);
+          setIndicators(Array.isArray(i) ? i : []);
+        }
+      })
+      .catch(e => {
+        if (live) setError(getMessage(e));
+      });
+
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const verified = reports.filter(r => r.status === "verified").length;
+  const pending = reports.filter(r => r.status === "pending").length;
+
+  return (
+    <>
+      {error && <p className="error">{error}</p>}
 
       <div className="section-title">
         <div>
           <p className="kicker">INTELLIGENCE OVERVIEW</p>
-          <h2>{user ? "Your security dashboard" : "Community overview"}</h2>
+          <h2>Moderation dashboard</h2>
         </div>
         <span className="role-pill">
-          {user ? roles[user.role] || "Member" : "Guest"}
+          {roles[user.role]}
         </span>
       </div>
 
@@ -191,7 +231,7 @@ function Home() {
             <p className="kicker">REPORT INTELLIGENCE / LIVE DATABASE</p>
             <h2>Overall report analysis</h2>
             <p className="analysis-subtitle">
-              Aggregated from all report pages returned by the SCAMSHIELD API.
+              Totals for every report, including pending and rejected ones.
             </p>
           </div>
           <span className="analysis-total">{reports.length} total records</span>
@@ -283,37 +323,12 @@ function Home() {
                   </div>
                 </article>
               </div>
-              <p className="analysis-footnote">
-                Analysis reflects report records currently available through the API. Categories and status totals are calculated in the browser from stored report data; no sample statistics are inserted.
-              </p>
             </>
           );
         })()}
       </section>
 
-      <section className="quick-grid">
-        <Link to="/checker" className="quick-card">
-          <span className="quick-number">01 / ANALYSE</span>
-          <h3>Scam checker</h3>
-          <p>Screen messages, URLs, emails and phone numbers.</p>
-          <b>Open scanner ↗</b>
-        </Link>
-
-        <Link to="/community" className="quick-card">
-          <span className="quick-number">02 / DISCOVER</span>
-          <h3>Threat community</h3>
-          <p>Explore reports and learn from shared experiences.</p>
-          <b>Explore reports ↗</b>
-        </Link>
-
-        <Link to="/report" className="quick-card">
-          <span className="quick-number">03 / CONTRIBUTE</span>
-          <h3>Report a scam</h3>
-          <p>Share evidence and help protect the community.</p>
-          <b>Create report ↗</b>
-        </Link>
-      </section>
-    </div>
+    </>
   );
 }
 
@@ -448,7 +463,6 @@ function ScamChecker() {
                 <div className="signal-row" key={i}>
                   <span>{r.kind}</span>
                   <b>{r.value}</b>
-                  <span>+{r.weight}</span>
                   <p>{r.explanation}</p>
                 </div>
               ))}
@@ -497,9 +511,9 @@ function ReportForm() {
         body: form
       });
 
-      navigate("/community", {
+      navigate("/", {
         state: {
-          notice: "Your report has been submitted for review."
+          notice: "Your report has been submitted for review. You can follow it under My reports."
         }
       });
     } catch (x) {
@@ -1025,10 +1039,12 @@ function Navigation() {
                 <NavLink to="/checker">Scanner</NavLink>
                 <NavLink to="/report">Report</NavLink>
                 <NavLink to="/community">Community</NavLink>
-                <NavLink to="/indicators">Indicators</NavLink>
 
-                {["admin", "moderator"].includes(user.role) && (
-                  <NavLink to="/moderation">Moderation</NavLink>
+                {isStaff(user) && (
+                  <>
+                    <NavLink to="/indicators">Indicators</NavLink>
+                    <NavLink to="/moderation">Moderation</NavLink>
+                  </>
                 )}
 
                 {user.role === "admin" && (
@@ -1156,7 +1172,11 @@ function App() {
             />
             <Route
               path="/indicators"
-              element={<Protect><Indicators /></Protect>}
+              element={
+                <Protect roles={["admin", "moderator"]}>
+                  <Indicators />
+                </Protect>
+              }
             />
             <Route
               path="/moderation"

@@ -198,7 +198,7 @@ export function Users() {
 export function NoAccess() {
   return <section className="auth-card">
     <h1>Access restricted</h1>
-    <p className="intro">An administrator account is required to open user management.</p>
-    <Link to="/profile" className="secondary">Back to My Profile</Link>
+    <p className="intro">Your account does not have permission to open this page.</p>
+    <Link to="/" className="secondary">Back to Overview</Link>
   </section>;
 }

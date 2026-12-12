@@ -1292,3 +1292,13 @@ td select {
 .filter-bar > .primary {
   margin-top: 0;
 }
+
+.filter-bar.no-status {
+  grid-template-columns: minmax(0, 1fr) 190px auto;
+}
+
+@media (max-width: 760px) {
+  .filter-bar.no-status {
+    grid-template-columns: 1fr;
+  }
+}
