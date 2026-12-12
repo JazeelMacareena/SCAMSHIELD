@@ -56,7 +56,8 @@ app.use((error, req, res, next) => {
 
 // Server port
 const PORT = process.env.PORT || 5050;
-const HOST = process.env.HOST || "127.0.0.1";
+// Cloud hosts (like Render) need 0.0.0.0. Locally, .env sets HOST=127.0.0.1.
+const HOST = process.env.HOST || "0.0.0.0";
 
 // Start server after MongoDB connects
 const startServer = async () => {

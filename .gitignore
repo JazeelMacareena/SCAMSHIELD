@@ -147,3 +147,10 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Mac
+.DS_Store
+
+# Cypress output (keep for the submission, not for Git)
+client/cypress/videos/
+client/cypress/screenshots/
